@@ -1,37 +1,38 @@
 {
-  "evidenceVersion": 109,
-  "runType": "vendrive_1_3_calendar_closeout_20261210",
-  "phase": "VENDRIVE_1_3_CALENDAR",
+  "evidenceVersion": 110,
+  "runType": "vendrive_1_3_1_calendar_copy_closeout_20261210",
+  "phase": "VENDRIVE_1_3_1_CALENDAR_COPY",
   "status": "COMPLETE",
   "base": {
-    "mainBefore": "33f9c3a20ea44943810aa6063193652185409961",
-    "preEditImmutableSafetyTag": "PASS Issue #311 backup-pre-VENDRIVE-1.3.0-CALENDAR-20261210 -> 33f9c3a20ea44943810aa6063193652185409961",
-    "productPR": 312,
-    "productMerge": "bb4ff1729d985f95169d59f613cb31bb478df0c6",
-    "exactProductHead": "c6bac037e2733e3b76cc08fbd276428ed3be5190",
-    "previousMilestone": "1.2.3"
+    "mainBefore": "67ed9bf0fe34a7805edd9c2fb01cb9d8d1977d76",
+    "preEditImmutableSafetyTag": "PASS Issue #315 and #314; #314 tag backup-pre-VENDRIVE-1.3.1-CALENDAR-COPY-20261210 verified at 67ed9bf0fe34a7805edd9c2fb01cb9d8d1977d76",
+    "productPR": 316,
+    "productMerge": "fc79bb17f5c2c1e5c42789fd2da1f28284a46dff",
+    "exactProductHead": "394e0203a6435c16b53a523b3e56510979cd2f85",
+    "previousMilestone": "1.3.0"
   },
   "versions": {
-    "app": "1.3.0",
+    "app": "1.3.1",
     "brand": "VENDRIVE 1.0",
     "engine": "AN14B3B5",
     "db": 4,
     "schema": 4
   },
   "work": {
-    "summary": "Owner requested editable monthly visit calendar. Today entry opens date grid (12 months each direction), counts, date-specific add/exclude with immediate persistence, forecast recurrence, next-workday manual plan sync, applies future overrides on arrival, refresh on resuming a new date, known last visits only for past dates, read-only deliveries. Existing completed visits and current orders protected, regular schedules and 28-day cycle unchanged, optional calendar override records included in existing backup, PWA identity and AN15 pause preserved. Future forecast assumes visits completed, next-workday defaults preserve legacy behavior; actual iPhone not yet verified.",
-    "safety": "Optional additive overrides, no schema migration, existing backup, safety tag and gates."
+    "summary": "Owner clarified that exclusion button should simply say 除外. Actual production PR #316 uses 訪問追加 / 除外 without added decoration. Exact comparison to v1.3.0 confirms only labels and APP_VERSION changed in index.html. Existing scheduling, data, calendar and styling unchanged. Duplicate PR #317 closed unmerged after concurrent #316 release was identified. Actual iPhone not checked.",
+    "safety": "Copy only; no migration; duplicate PR not merged."
   },
   "gates": {
-    "preEditImmutableTag": "PASS Issue #311 backup-pre-VENDRIVE-1.3.0-CALENDAR-20261210 -> 33f9c3a20ea44943810aa6063193652185409961",
-    "staticSyntax": "PASS inline scripts, regression script and JSON; 14 deterministic projection/activation/JSON checks",
-    "exactHeadBrowserRegression": "PASS 48474043872 at c6bac037e2733e3b76cc08fbd276428ed3be5190; calendar edits, next-workday sync, 28-day projection, reload, backup export/date activation at 390px, 320/390/430px UI and all 7 legacy gates. Earlier test failure due to date index typo corrected.",
-    "exactHeadRealMicrosoftEdge": "PASS 48474043881 at same exact head",
-    "productMerge": "PASS PR #312 bb4ff1729d985f95169d59f613cb31bb478df0c6",
-    "vercel": "PASS READY dpl_8LWEsMDwW1UbKjXoErYquDhF821A; public version and calendar markup",
-    "pages": "PASS public version 1.3.0 and calendar markup",
-    "dataMigration": "NOT_REQUIRED optional additive state only; legacy data and schema versions unchanged",
-    "ownerDevice": "NOT_PERFORMED"
+    "preEditImmutableTag": "PASS Issue #315 and #314; #314 tag backup-pre-VENDRIVE-1.3.1-CALENDAR-COPY-20261210 verified at 67ed9bf0fe34a7805edd9c2fb01cb9d8d1977d76",
+    "staticSyntax": "PASS PR #316; independent exact source comparison",
+    "exactHeadBrowserRegression": "PASS 48474981911 at 394e0203a6435c16b53a523b3e56510979cd2f85",
+    "exactHeadRealMicrosoftEdge": "PASS 48474981869 at same head",
+    "productMerge": "PASS PR #316 fc79bb17f5c2c1e5c42789fd2da1f28284a46dff",
+    "vercel": "PASS READY dpl_3N6s81ad8UG2Sce38E4FYEAVRhg1; public version 1.3.1",
+    "pages": "PASS public version 1.3.1",
+    "dataMigration": "NOT_REQUIRED copy-only",
+    "ownerDevice": "NOT_PERFORMED",
+    "duplicate": "PR #317 closed unmerged; no product overwrite"
   },
   "changedFiles": [
     "index.html",
@@ -46,11 +47,11 @@
   "openItems": [],
   "nextAction": "COMPLETE — await owner instruction; optional device check.",
   "continuityCheckpoint": {
-    "status": "VENDRIVE_1_3_CALENDAR_PRODUCTION_VERIFIED",
-    "appVersion": "1.3.0",
+    "status": "VENDRIVE_1_3_1_CALENDAR_COPY_PRODUCTION_VERIFIED",
+    "appVersion": "1.3.1",
     "productName": "VENDRIVE 1.0",
-    "productMerge": "bb4ff1729d985f95169d59f613cb31bb478df0c6",
+    "productMerge": "fc79bb17f5c2c1e5c42789fd2da1f28284a46dff",
     "pwaIdentity": "/VENDRIVE2/ unchanged",
-    "legacy": "approved 1.2 design/icons, monthly unvisited, 28-day cycle, AN15 paused"
+    "legacy": "calendar, approved 1.2 design/icons, monthly unvisited, 28-day cycle, AN15 paused"
   }
 }
