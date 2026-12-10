@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
 
 const removedCopy=[
   '完了するまで残り続ける作業',
@@ -107,7 +108,7 @@ async function checkVisitCalendar(browser,baseUrl){
    assert.equal(await row('monthly').getAttribute('data-mode'),'planned','28-day projected first visit');
    await row('monthly').getByRole('button',{name:/行かない/}).click();
    assert.equal(await row('monthly').getAttribute('data-mode'),'excluded');
-   await pick(dates[9]);
+   await pick(dates[3]);
    assert.equal(await row('monthly').getAttribute('data-mode'),'planned','excluded visit rolls to next eligible weekday');
    await row('monthly').getByRole('button',{name:/行かない/}).click();
    assert.equal(await row('monthly').getAttribute('data-mode'),'excluded');
@@ -120,6 +121,30 @@ async function checkVisitCalendar(browser,baseUrl){
    await page.locator('#openVisitCalendar').click();
    await pick(dates[1]);assert.equal(await row('daily').getAttribute('data-mode'),'excluded');assert.equal(await row('extra').getAttribute('data-mode'),'planned');
    await pick(dates[2]);assert.equal(await row('monthly').getAttribute('data-mode'),'excluded');
+   if(width===390){
+    // Verify actual backup JSON and apply the future override on its date.
+    await page.locator('#closeVisitCalendar').click();
+    await page.locator('.tabs button[data-page="machinesPage"]').click();
+    const downloadPromise=page.waitForEvent('download');
+    await page.locator('#exportBackup').click();
+    const download=await downloadPromise,backup=JSON.parse(await readFile(await download.path(),'utf8'));
+    assert.deepEqual(backup.data.calendarVisitOverrides,snapshot.calendarVisitOverrides,'export includes date-specific edits');
+    const next=await browser.newContext({viewport:{width,height:860}});
+    try{
+     const np=await next.newPage();
+     await np.clock.setFixedTime(new Date(dates[2]+'T12:00:00'));
+     await next.addInitScript(({data,prior})=>{if(!localStorage.getItem('vendrive2_v7_data')){localStorage.setItem('vendrive2_v7_data',JSON.stringify(data));localStorage.setItem('vendrive2_last_day',prior)}},{data:backup.data,prior:dates[0]});
+     await np.goto(url,{waitUntil:'domcontentloaded'});
+     await np.locator('#openVisitCalendar').click();
+     const nrow=np.locator('#calRows [data-machine-id="monthly"]');
+     assert.equal(await nrow.getAttribute('data-mode'),'excluded','future exclusion applied when date arrives');
+     assert.equal(await np.evaluate(()=>window.VENDRIVE2DeliveryBridge.getState().calendarVisitAppliedDate),dates[2]);
+     await nrow.getByRole('button',{name:/行く/}).click();
+     await np.reload({waitUntil:'domcontentloaded'});
+     await np.locator('#openVisitCalendar').click();
+     assert.equal(await nrow.getAttribute('data-mode'),'planned','same-day edit not overwritten by future override on reload');
+    }finally{await next.close()}
+   }
    assert.deepEqual(errors,[],'calendar UI produced no page errors');
    console.log('Calendar edit, 28-day projection, next-day sync and reload PASS at '+width+'px');
   }finally{await context.close()}
