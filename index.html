@@ -1002,7 +1002,7 @@ function calRow(machine,date,mode){
 function renderCalAddList(){
  var box=$id('calAddList');box.innerHTML='';if(!calAdding||calSelectedDate<today)return;
  var q=$id('calSearch').value.trim().toLowerCase(),ids=new Set(calendarRows(calSelectedDate).map(function(m){return m.id}));
- var rows=state.machines.filter(function(m){return !ids.has(m.id)&&calendarOverrideFor(m,calSelectedDate)!==false&&[m.name,m.code,m.address,m.maker].join(' ').toLowerCase().includes(q)});
+ var rows=state.machines.filter(function(m){return !ids.has(m.id)&&(calSelectedDate===today?m.skip!==today:calendarOverrideFor(m,calSelectedDate)!==false)&&[m.name,m.code,m.address,m.maker].join(' ').toLowerCase().includes(q)});
  rows.forEach(function(m){box.appendChild(calRow(m,calSelectedDate,'add'))});if(!rows.length)box.appendChild(calElement('div','calEmpty','追加できる自販機がありません'))
 }
 function renderCalSelected(){
