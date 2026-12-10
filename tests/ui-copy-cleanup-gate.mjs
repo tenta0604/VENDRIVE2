@@ -64,6 +64,68 @@ async function checkMonthlyUnvisited(context,page,width){
  assert.equal(await page.locator('#machineList').isVisible(),true);
  assert.equal(await page.locator('#machineMonthlyPanel').isVisible(),false);
 }
+
+async function checkVisitCalendar(browser,baseUrl){
+ for(const width of [320,390,430]){
+  const context=await browser.newContext({viewport:{width,height:860}});
+  const page=await context.newPage(),errors=[];
+  page.on('pageerror',e=>errors.push(String(e)));
+  try{
+   await context.addInitScript(()=>{
+    const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),now=new Date(),plus=n=>{const d=new Date(now);d.setDate(d.getDate()+n);return d},today=iso(now);
+    if(localStorage.getItem('vendrive2_v7_data'))return;
+    const days=['日','月','火','水','木','金','土'],mk=(id,extra={})=>({id,name:'機器 '+id,code:id,maker:'TEST',address:'住所 '+id,days,cycle:'毎日',last:iso(plus(-35)),visited:false,...extra});
+    const machines=[mk('daily'),mk('done',{visited:true,last:today}),mk('extra',{days:[],cycle:'1週間に1回'}),mk('monthly',{cycle:'1ヶ月に1回',days:[days[plus(2).getDay()]],last:iso(plus(-26))}),mk('ordered',{order:{type:'商品補充',detail:'test',createdAt:Date.now()},days:[],cycle:'1週間に1回'})];
+    localStorage.setItem('vendrive2_v7_data',JSON.stringify({machines,offices:[],history:[],tasks:[],taskHistory:[],temporaryVisitPeriods:[],restDays:[],makers:['TEST'],makerColors:{},makerSettings:[],tomorrowPlan:{manual:true,date:iso(plus(1)),ids:['daily','done','ordered']}}));
+    localStorage.setItem('vendrive2_last_day',today);
+   });
+   const url=baseUrl.replace(/\/$/,'')+'/index.html?calendarGate='+Date.now();
+   await page.goto(url,{waitUntil:'domcontentloaded'});
+   await page.locator('#openVisitCalendar').click();
+   const dates=await page.evaluate(()=>{const f=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};return [f(0),f(1),f(2),f(9),f(30)]});
+   const day=date=>page.locator('#calGrid [data-date="'+date+'"]'), row=id=>page.locator('#calRows [data-machine-id="'+id+'"]'), add=id=>page.locator('#calAddList [data-machine-id="'+id+'"]');
+   const pick=async date=>{for(let i=0;i<3&&!await day(date).count();i++)await page.locator('#calNext').click();await day(date).click()};
+   assert.equal(await day(dates[0]).getAttribute('aria-pressed'),'true','opens on Today');
+   assert.match(await row('done').innerText(),/完了/);
+   assert.equal(await row('done').locator('button').count(),0,'completed visit protected');
+   assert.equal(await row('ordered').locator('button').count(),0,'pending order protected');
+   await row('daily').getByRole('button',{name:/行かない/}).click();
+   assert.equal(await row('daily').getAttribute('data-mode'),'excluded');
+   assert.equal(await page.evaluate(()=>window.VENDRIVE2DeliveryBridge.getState().machines.find(m=>m.id==='daily').skip),dates[0]);
+   await row('daily').getByRole('button',{name:/行く/}).click();
+   assert.equal(await row('daily').getAttribute('data-mode'),'planned');
+   await pick(dates[1]);
+   await row('daily').getByRole('button',{name:/行かない/}).click();
+   assert.equal(await row('daily').getAttribute('data-mode'),'excluded');
+   assert.equal(await page.evaluate(()=>window.VENDRIVE2DeliveryBridge.getState().tomorrowPlan.ids.includes('daily')),false,'manual next-day plan synced');
+   await page.locator('#calAddToggle').click();
+   await page.locator('#calSearch').fill('extra');
+   await add('extra').getByRole('button',{name:/行く/}).click();
+   assert.equal(await row('extra').getAttribute('data-mode'),'planned');
+   assert.equal(await page.evaluate(()=>window.VENDRIVE2DeliveryBridge.getState().tomorrowPlan.ids.includes('extra')),true,'manual plan receives addition');
+   await pick(dates[2]);
+   assert.equal(await row('monthly').getAttribute('data-mode'),'planned','28-day projected first visit');
+   await row('monthly').getByRole('button',{name:/行かない/}).click();
+   assert.equal(await row('monthly').getAttribute('data-mode'),'excluded');
+   await pick(dates[9]);
+   assert.equal(await row('monthly').getAttribute('data-mode'),'planned','excluded visit rolls to next eligible weekday');
+   await row('monthly').getByRole('button',{name:/行かない/}).click();
+   assert.equal(await row('monthly').getAttribute('data-mode'),'excluded');
+   const bounds=await page.locator('#calGrid').boundingBox();assert(bounds&&bounds.x>=-1&&bounds.x+bounds.width<=width+1,'calendar grid fits viewport');
+   const snapshot=await page.evaluate(()=>JSON.parse(localStorage.getItem('vendrive2_v7_data')));
+   assert.equal(snapshot.machines.find(m=>m.id==='monthly').cycle,'1ヶ月に1回');
+   assert.equal(snapshot.calendarVisitOverrides.length,4);
+   await page.locator('#closeVisitCalendar').click();
+   await page.reload({waitUntil:'domcontentloaded'});
+   await page.locator('#openVisitCalendar').click();
+   await pick(dates[1]);assert.equal(await row('daily').getAttribute('data-mode'),'excluded');assert.equal(await row('extra').getAttribute('data-mode'),'planned');
+   await pick(dates[2]);assert.equal(await row('monthly').getAttribute('data-mode'),'excluded');
+   assert.deepEqual(errors,[],'calendar UI produced no page errors');
+   console.log('Calendar edit, 28-day projection, next-day sync and reload PASS at '+width+'px');
+  }finally{await context.close()}
+ }
+}
+
 export async function runUiCopyCleanupGate(browser,baseUrl){
  for(const width of [320,390,430]){
   const context=await browser.newContext({viewport:{width,height:860}});
@@ -74,7 +136,7 @@ export async function runUiCopyCleanupGate(browser,baseUrl){
    await page.locator('#deliveryNav').waitFor({state:'attached'});
    const manifestVersion=await page.evaluate(async()=>{const response=await fetch('version.json',{cache:'no-store'});if(!response.ok)throw new Error('version.json failed');return (await response.json()).version});
    assert.equal((await page.locator('#appVersion').innerText()).trim(),'Ver. '+manifestVersion,'rendered app version matches live manifest');
-   assert.equal(manifestVersion,'1.2.3','public weather icon patch version is consistent');
+   assert.equal(manifestVersion,'1.3.0','calendar feature release version is consistent');
    assert.equal(await page.title(),'VENDRIVE 1.0','browser tab reflects public release');
    const pwa=await page.evaluate(async()=>{
     const response=await fetch('manifest.webmanifest',{cache:'no-store'});
@@ -146,5 +208,6 @@ export async function runUiCopyCleanupGate(browser,baseUrl){
    console.log('UI copy, collapsible safety and controls PASS at '+width+'px');
   }finally{await context.close()}
  }
+ await checkVisitCalendar(browser,baseUrl);
  console.log('=== tests/ui-copy-cleanup-gate.mjs ===\nPASS');
 }
