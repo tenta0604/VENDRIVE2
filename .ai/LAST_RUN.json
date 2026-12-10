@@ -1,43 +1,42 @@
 {
-  "evidenceVersion": 108,
-  "runType": "vendrive_1_2_3_weather_icons_closeout_20261125",
-  "phase": "VENDRIVE_1_2_3_WEATHER_ICONS",
+  "evidenceVersion": 109,
+  "runType": "vendrive_1_3_calendar_closeout_20261210",
+  "phase": "VENDRIVE_1_3_CALENDAR",
   "status": "COMPLETE",
   "base": {
-    "mainBefore": "56b4b78dce161d97db0f4ac19d5537a7504c927f",
-    "preEditImmutableSafetyTag": "PASS Issue #308 backup-pre-VENDRIVE-1.2.3-WEATHER-ICONS-20261125 -> 56b4b78dce161d97db0f4ac19d5537a7504c927f",
-    "productPR": 309,
-    "productMerge": "f68798e5cfbf772f89663e791219eb5430dc93d5",
-    "exactProductHead": "4e44231e1c76fee732fd84480eb3aff42606b38d",
-    "previousMilestone": "1.2.2"
+    "mainBefore": "33f9c3a20ea44943810aa6063193652185409961",
+    "preEditImmutableSafetyTag": "PASS Issue #311 backup-pre-VENDRIVE-1.3.0-CALENDAR-20261210 -> 33f9c3a20ea44943810aa6063193652185409961",
+    "productPR": 312,
+    "productMerge": "bb4ff1729d985f95169d59f613cb31bb478df0c6",
+    "exactProductHead": "c6bac037e2733e3b76cc08fbd276428ed3be5190",
+    "previousMilestone": "1.2.3"
   },
   "versions": {
-    "app": "1.2.3",
+    "app": "1.3.0",
     "brand": "VENDRIVE 1.0",
     "engine": "AN14B3B5",
     "db": 4,
     "schema": 4
   },
   "work": {
-    "summary": "Owner confirmed v1.2.2 header icon and noticed weather emoji remained. Approved v1.2.0 preview sun SVG restored exactly, with matching line icons for other conditions; Today and next-workday weather use SVG. Weather labels, temperatures, precipitation, request/cache/timeout and location privacy unchanged. Patch version 1.2.3. Existing PWA identity, storage, scheduling, delivery, UI layout and AN15 pause preserved. Actual iPhone display not yet verified.",
-    "safety": "No data migration; weather request and cache unchanged; immutable tag; verified gates."
+    "summary": "Owner requested editable monthly visit calendar. Today entry opens date grid (12 months each direction), counts, date-specific add/exclude with immediate persistence, forecast recurrence, next-workday manual plan sync, applies future overrides on arrival, refresh on resuming a new date, known last visits only for past dates, read-only deliveries. Existing completed visits and current orders protected, regular schedules and 28-day cycle unchanged, optional calendar override records included in existing backup, PWA identity and AN15 pause preserved. Future forecast assumes visits completed, next-workday defaults preserve legacy behavior; actual iPhone not yet verified.",
+    "safety": "Optional additive overrides, no schema migration, existing backup, safety tag and gates."
   },
   "gates": {
-    "preEditImmutableTag": "PASS Issue #308 backup-pre-VENDRIVE-1.2.3-WEATHER-ICONS-20261125 -> 56b4b78dce161d97db0f4ac19d5537a7504c927f",
-    "staticSyntax": "PASS inline JS, JSON, test script; 18 original/new condition label checks",
-    "exactHeadBrowserRegression": "PASS 45636738706 at 4e44231e1c76fee732fd84480eb3aff42606b38d; Today and next-workday weather SVG and existing weather/cache/timeout/GPS and other gates. Earlier two failures were test harness private-function access and unaccepted confirmation dialogs; corrected before merge.",
-    "exactHeadRealMicrosoftEdge": "PASS 45636739061 at same head; external nav/MAP and legacy regression",
-    "productMerge": "PASS PR #309 f68798e5cfbf772f89663e791219eb5430dc93d5",
-    "vercel": "PASS READY dpl_HbmBESXegsiChnCm9iXzietEuR4m exact product merge; public version 1.2.3",
-    "pages": "PASS public version.json 1.2.3",
-    "dataMigration": "NOT_REQUIRED no storage/schema change",
-    "ownerDevice": "Previous header confirmed; new weather icons NOT_PERFORMED"
+    "preEditImmutableTag": "PASS Issue #311 backup-pre-VENDRIVE-1.3.0-CALENDAR-20261210 -> 33f9c3a20ea44943810aa6063193652185409961",
+    "staticSyntax": "PASS inline scripts, regression script and JSON; 14 deterministic projection/activation/JSON checks",
+    "exactHeadBrowserRegression": "PASS 48474043872 at c6bac037e2733e3b76cc08fbd276428ed3be5190; calendar edits, next-workday sync, 28-day projection, reload, backup export/date activation at 390px, 320/390/430px UI and all 7 legacy gates. Earlier test failure due to date index typo corrected.",
+    "exactHeadRealMicrosoftEdge": "PASS 48474043881 at same exact head",
+    "productMerge": "PASS PR #312 bb4ff1729d985f95169d59f613cb31bb478df0c6",
+    "vercel": "PASS READY dpl_8LWEsMDwW1UbKjXoErYquDhF821A; public version and calendar markup",
+    "pages": "PASS public version 1.3.0 and calendar markup",
+    "dataMigration": "NOT_REQUIRED optional additive state only; legacy data and schema versions unchanged",
+    "ownerDevice": "NOT_PERFORMED"
   },
   "changedFiles": [
     "index.html",
     "version.json",
     "tests/ui-copy-cleanup-gate.mjs",
-    "tests/weather-fetch-gate.mjs",
     ".ai/STATE.json",
     ".ai/LAST_RUN.json",
     ".ai/HANDOFF.md",
@@ -47,11 +46,11 @@
   "openItems": [],
   "nextAction": "COMPLETE — await owner instruction; optional device check.",
   "continuityCheckpoint": {
-    "status": "VENDRIVE_1_2_3_WEATHER_ICONS_PRODUCTION_VERIFIED",
-    "appVersion": "1.2.3",
+    "status": "VENDRIVE_1_3_CALENDAR_PRODUCTION_VERIFIED",
+    "appVersion": "1.3.0",
     "productName": "VENDRIVE 1.0",
-    "productMerge": "f68798e5cfbf772f89663e791219eb5430dc93d5",
+    "productMerge": "bb4ff1729d985f95169d59f613cb31bb478df0c6",
     "pwaIdentity": "/VENDRIVE2/ unchanged",
-    "legacy": "approved 1.2 design and icon, monthly unvisited, 28-day cycle, AN15 paused"
+    "legacy": "approved 1.2 design/icons, monthly unvisited, 28-day cycle, AN15 paused"
   }
 }
