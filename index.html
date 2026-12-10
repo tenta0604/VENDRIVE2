@@ -507,6 +507,33 @@ body.mapFullscreen .toast,body.mapFullscreen .undoToast{z-index:25001}
 #machinesPage:not(.monthlyView)>.section:has(#manageMakers),#machinesPage:not(.monthlyView)>.section:has(#manageRestDays),#machinesPage:not(.monthlyView)>.section:has(#exportBackup){background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}
 @media(max-width:360px){.main{padding-inline:12px}.header{padding-inline:13px}#todayPage .hero{padding-inline:12px}#todayPage .todayHeading .title{font-size:23px}#todayList .swipeCard{padding-inline:10px;gap:6px}#todayList .swipeCard>div:first-child>b{font-size:13px;line-height:1.45}#todayList .swipeCard .todayCardActions{flex-basis:52px;width:52px}#todayPage .sectionhead .swipeHint{font-size:9px}}
 </style>
+
+<style id="vendrive-calendar-v130">
+#openVisitCalendar{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin:9px 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--accent);font-size:13px;font-weight:750;min-height:44px}
+#openVisitCalendar span{display:flex;align-items:center;gap:8px}#openVisitCalendar svg{width:19px;height:19px;flex:none}
+#visitCalendarModal .sheet{max-height:92dvh;padding:14px 16px max(16px,env(safe-area-inset-bottom));border-radius:20px 20px 0 0}
+#visitCalendarModal .modalTop{margin-bottom:10px}
+.calMonthNav{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;gap:5px;margin:8px 0 6px}
+.calMonthNav button{min-height:44px;font-size:20px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--accent)}
+.calMonthNav button:disabled{opacity:.35}.calMonthNav b{font-size:17px;font-weight:800}
+.calWeek,.calGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.calWeek span{text-align:center;color:var(--muted);font-size:10px;padding:5px 0;font-weight:700}
+.calDay{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:3px 0;min-width:0;min-height:49px;border:1px solid transparent;border-radius:9px;background:#f5f7fa;color:var(--ink);font-weight:650;font-size:13px}
+.calDay .calCount{font-size:10px;line-height:1.3;color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}
+.calDay.calRest{background:#f5f4f2;color:#8c8174}.calDay.calPast{color:#8994a3}.calDay.calToday{border-color:#7299cc}.calDay[aria-pressed="true"]{background:var(--navy);color:white}.calDay[aria-pressed="true"] .calCount{color:#c4ddff}
+.calDay:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.calLegend{font-size:10px;color:var(--muted);line-height:1.5;margin:7px 0}
+.calSelectedHead{display:flex;align-items:center;justify-content:space-between;gap:6px;border-top:1px solid var(--line);padding:12px 0 6px}
+.calSelectedHead b{font-size:15px}.calSelectedHead button{min-height:44px;padding:8px 10px;color:var(--accent)}
+.calGroupTitle{font-size:11px;color:var(--muted);font-weight:750;margin:12px 0 5px}
+.calRow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;border:1px solid var(--line);border-radius:11px;background:white;margin:5px 0;min-width:0}
+.calRow>div{flex:1;min-width:0}.calRow b{display:block;font-size:13px;overflow-wrap:anywhere;line-height:1.4}.calRow .meta{font-size:10px;overflow-wrap:anywhere}
+.calRow button{flex:none;min-height:44px;min-width:62px;padding:7px 9px;border-radius:9px;border:1px solid var(--line);font-size:12px;font-weight:750;background:var(--blue-soft);color:var(--accent)}
+.calRow button.calSkip{background:#fff;color:#80544c}.calRow.calExcluded{background:#f7f8fa}.calRow .calStatus{font-size:11px;color:var(--muted);white-space:nowrap}
+#calAddPanel{margin:7px 0}#calSearch{width:100%;min-height:44px}#calAddList{max-height:220px;overflow:auto;overscroll-behavior:contain}
+.calEmpty{font-size:12px;color:var(--muted);padding:12px;text-align:center;background:#f5f7fa;border-radius:10px}
+@media(max-width:360px){#visitCalendarModal .sheet{padding-inline:10px}.calDay{font-size:12px;min-height:47px}.calDay .calCount{font-size:9px}}
+</style>
 </head>
 <body>
 <div class="portraitGuard" id="portraitGuard" role="dialog" aria-modal="true" aria-label="縦画面で使用してください"><div class="portraitGuardCard"><div class="portraitGuardIcon">↻</div><b>この画面は縦向きで使用してください</b><span>MAPだけ横画面に対応しています。</span><button class="primary" id="portraitOpenMap" type="button">MAPを開く</button></div></div>
@@ -522,6 +549,7 @@ body.mapFullscreen .toast,body.mapFullscreen .undoToast{z-index:25001}
 <main class="main">
 <section id="todayPage" class="page">
 <div class="todayTop"><div class="todayHeading"><div class="ey">TODAY</div><div class="title">本日の作業</div><div class="subtitle" id="todaySub"></div></div><div class="todayWeatherCard" id="todayWeatherCard" aria-live="polite">天気地点を取得中…</div></div><div class="currentLocationSummary" id="currentLocationSummary">📍 現在地を取得中…</div>
+<button type="button" id="openVisitCalendar"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 4h2m4 0h2m-8 3h2m4 0h2"/></svg>予定管理表</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
 <div class="hero"><div class="heroTop"><div><div class="ey">本日の進捗</div><div class="heroTitle"><span id="heroDone">0</span> / <span id="heroTotal">0</span> 件</div></div><span id="heroPercent">0%</span></div><div class="heroSub" id="heroText">本日の訪問を開始しましょう</div><div class="progress"><i id="progressBar"></i></div>
 <div class="stats"><button type="button" class="kpi"><span>未完了</span><b id="todayTodo">0</b></button><button type="button" class="kpi"><span>完了</span><b id="todayVisited">0</b></button><button type="button" class="kpi"><span>オーダー</span><b id="todayOrders">0</b></button></div></div>
 <div class="section"><div class="sectionhead"><b>本日の訪問・納品先</b><span class="swipeHint">左：完了 / 右：自販機のみスキップ</span><span class="muted" id="todayRoute"></span></div><details class="navSafetyCompact" id="todayNavSafety"><summary><span aria-hidden="true">⚠️</span><span>車両制限非対応</span></summary><div class="navSafetyDetail">外部ナビには2tトラックの車高・車幅・重量条件は引き継がれません。道路標識を確認してください。</div></details><div id="todayList"></div></div>
@@ -647,6 +675,16 @@ body.mapFullscreen .toast,body.mapFullscreen .undoToast{z-index:25001}
 <div class="actions"><button class="secondary" id="tomorrowLater">確認せず終了</button><button class="primary" id="tomorrowSave">予定を保存</button></div>
 </div></div>
 
+<div class="modal" id="visitCalendarModal" role="dialog" aria-label="予定管理表"><div class="sheet">
+<div class="modalTop"><div class="title">予定管理表</div><button class="pill" id="closeVisitCalendar" type="button">閉じる</button></div>
+<div class="calMonthNav"><button type="button" id="calPrev" aria-label="前の月">‹</button><b id="calMonth"></b><button type="button" id="calNext" aria-label="次の月">›</button></div>
+<div class="calWeek" aria-hidden="true"><span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span></div>
+<div class="calGrid" id="calGrid" aria-label="日付"></div>
+<div class="calLegend">台数は自販機の予定数。将来は訪問完了を仮定した見込みです。納品は別表示。</div>
+<div class="calSelectedHead"><b id="calSelectedTitle"></b><button class="secondary" id="calAddToggle" type="button" aria-expanded="false">＋訪問先を追加</button></div>
+<div id="calSelectedMeta" class="muted"></div>
+<div class="hidden" id="calAddPanel"><input type="search" id="calSearch" placeholder="自販機名・住所・管理番号" aria-label="追加する自販機を検索"><div id="calAddList"></div></div>
+<div id="calRows"></div></div></div>
 <div class="modal" id="tomorrowAddModal"><div class="sheet">
 <div class="modalTop"><div><div class="ey">ADD TO NEXT WORKDAY</div><div class="title">翌出勤の予定に追加</div></div><button class="pill" id="closeTomorrowAdd">閉じる</button></div>
 <div class="notice">翌出勤日の通常ルートに含まれていない自販機を、臨時で追加できます。</div>
@@ -712,7 +750,7 @@ function lockBackgroundScroll(){if(lockedPageScrollY!==null)return;lockedPageScr
 function unlockBackgroundScroll(){if(document.querySelector('.modal.open')||lockedPageScrollY===null)return;var saved=lockedPageScrollY,body=document.body;lockedPageScrollY=null;body.classList.remove('modalOpen');body.style.top='';body.style.left='';body.style.right='';body.style.width='';window.scrollTo(0,saved)}
 function openModal(id){var modal=$id(id);if(!modal.classList.contains('open')){modal.classList.add('open');lockBackgroundScroll()}}
 function closeModal(id){var modal=$id(id);modal.classList.remove('open');unlockBackgroundScroll()}
-var STORAGE_VERSION=1,APP_VERSION='1.2.3',BACKUP_FORMAT_VERSION=1,LEGACY_DB_VERSION=2,dbPromise=null;
+var STORAGE_VERSION=1,APP_VERSION='1.3.0',BACKUP_FORMAT_VERSION=1,LEGACY_DB_VERSION=2,dbPromise=null;
 var versionCheckAt=0,versionCheckInFlight=false,versionCheckTimer=null;
 function currentVersionQuery(){var m=location.search.match(/[?&]v=([^&]*)/);if(!m)return'';try{return decodeURIComponent(m[1].replace(/\+/g,' '))}catch(e){return m[1]}}
 function checkForAppUpdate(){
@@ -851,6 +889,7 @@ function normalizeStateCandidate(x){
   candidate.temporaryVisitPeriods=candidate.temporaryVisitPeriods.filter(function(period){return period&&typeof period==='object'&&typeof period.id==='string'&&validMonthDay(period.start)&&validMonthDay(period.end)});
   if(!Array.isArray(candidate.makers)||!candidate.makers.length)candidate.makers=['コカ・コーラ','サントリー','KIRIN','アサヒ','伊藤園','DyDo','ポッカサッポロ','大塚製薬'];
   candidate.machines.forEach(function(m){if(!m||typeof m!=='object')throw new Error('invalid machine record');m.days=Array.isArray(m.days)?m.days:[];m.temporaryVisitCycles=Array.isArray(m.temporaryVisitCycles)?m.temporaryVisitCycles.filter(function(item){return item&&typeof item==='object'&&typeof item.periodId==='string'}):[];if(m.cycle==='週N回')m.weeklyCount=Math.max(1,Math.min(7,Number(m.weeklyCount)||m.days.length||1));m.temporaryVisitCycles.forEach(function(item){item.days=Array.isArray(item.days)?item.days:[];if(item.cycle==='週N回')item.weeklyCount=Math.max(1,Math.min(7,Number(item.weeklyCount)||item.days.length||1))});m.makerGroup=makerGroup(m.maker);if(!m.timeCondition&&m.time==='指定なし')m.timeCondition={type:'none',start:'',end:''}});
+  if(candidate.calendarVisitOverrides!==undefined){if(!Array.isArray(candidate.calendarVisitOverrides))throw new Error('invalid calendar overrides');if(candidate.calendarVisitOverrides.some(function(r){return !r||!calendarValidDate(r.date)||typeof r.machineId!=='string'||typeof r.visit!=='boolean'}))throw new Error('invalid calendar override')}
   migrateLegacyTaskTargets(candidate);
   migrateMakerSettings(candidate);
   return candidate;
@@ -867,7 +906,7 @@ function maintainRestoredState(candidate){
 }
 function finalizeLoadedState(){
   var dayKey='vendrive2_last_day',maintenanceChanged=false;
-  try{var last=localStorage.getItem(dayKey),dayChanged=last!==today;if(dayChanged)state.machines.forEach(function(m){m.visited=false;m.skip=null;m.force=null});var planApplied=applySavedManualPlanForToday();if(dayChanged||planApplied){localStorage.setItem(dayKey,today);persist()}}catch(e){console.error('VENDRIVE2 day reset failed',e)}
+  try{var last=localStorage.getItem(dayKey),dayChanged=last!==today;if(dayChanged)state.machines.forEach(function(m){m.visited=false;m.skip=null;m.force=null});var planApplied=applySavedManualPlanForToday(),calendarApplied=applyCalendarOverridesForToday();if(dayChanged||planApplied||calendarApplied){localStorage.setItem(dayKey,today);persist()}}catch(e){console.error('VENDRIVE2 day reset failed',e)}
   ensureMakerColors();migrateCoordinates();var historyChanged=cleanupHistory(),taskHistoryChanged=cleanupTaskHistory(),taskCompletionChanged=false;(state.tasks||[]).forEach(function(task){if(completeParentTaskIfDone(task))taskCompletionChanged=true});maintenanceChanged=historyChanged||taskHistoryChanged||taskCompletionChanged;if(maintenanceChanged)persist();
 }
 function recoverIndexedDb(done){
@@ -899,9 +938,106 @@ function isDue(m,day){var date=day===todayDay?new Date(today+'T00:00:00'):dateFo
 function targets(day,all){return state.machines.filter(function(m){return all?true:isDue(m,day)})}
 function savedManualPlanForToday(){var plan=state.tomorrowPlan;return plan&&plan.manual===true&&plan.date===today&&Array.isArray(plan.ids)?plan:null}
 function applySavedManualPlanForToday(){var plan=savedManualPlanForToday();if(!plan||plan.appliedDate===today)return false;var selected={};plan.ids.forEach(function(id){selected[String(id)]=true});state.machines.forEach(function(m){if(selected[String(m.id)]){m.force=today;m.skip=null}else{m.force=null;m.skip=m.order?null:today}});plan.appliedDate=today;return true}
+
+function calendarValidDate(value){return typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&!isNaN(new Date(value+'T00:00:00').getTime())&&iso(new Date(value+'T00:00:00'))===value}
+function calendarOverrides(){return Array.isArray(state.calendarVisitOverrides)?state.calendarVisitOverrides:[]}
+function calendarOverrideFor(machine,date){var rows=calendarOverrides();for(var i=rows.length-1;i>=0;i--){var r=rows[i];if(r&&r.date===date&&r.machineId===machine.id&&typeof r.visit==='boolean')return r.visit}return null}
+function calendarManualPlan(date){var p=state.tomorrowPlan;return p&&p.manual===true&&p.date===date&&Array.isArray(p.ids)?p:null}
+function applyCalendarOverridesForToday(){
+ if(state.calendarVisitAppliedDate===today)return false;
+ var rows=calendarOverrides().filter(function(r){return r&&r.date===today&&typeof r.visit==='boolean'});
+ if(!rows.length)return false;
+ if(!calendarManualPlan(today)){state.machines.forEach(function(m){var v=calendarOverrideFor(m,today);if(v===null||m.visited||m.order)return;if(v){m.force=today;m.skip=null}else{m.force=null;m.skip=today}})}
+ state.calendarVisitAppliedDate=today;return true
+}
+function calendarFutureDue(machine,date,projectedLast,nextDate,rest){
+ var stamp=iso(date),plan=calendarManualPlan(stamp);
+ if(plan)return plan.ids.indexOf(machine.id)>=0;
+ if(stamp===nextDate)return eligibleTomorrow(machine);
+ var override=calendarOverrideFor(machine,stamp);
+ if(override!==null)return override;
+ if(machine.skip===stamp)return false;
+ if(machine.force===stamp)return true;
+ if(rest.indexOf(WEEK[date.getDay()])>=0)return false;
+ return isScheduleDueOnDate(Object.assign({},machine,{last:projectedLast}),date)
+}
+function calendarProjection(end){
+ var result=Object.create(null),last=Object.create(null),rest=normalizedRestDays(state.restDays),next=tomorrowDate(),nextDate=next?iso(next):'';
+ var start=new Date(today+'T00:00:00');
+ state.machines.forEach(function(m){last[m.id]=m.last||null});
+ for(var d=new Date(start);iso(d)<=end;d.setDate(d.getDate()+1)){
+  var stamp=iso(d),rows=state.machines.filter(function(m){return stamp===today?isDue(m,todayDay):calendarFutureDue(m,d,last[m.id],nextDate,rest)});
+  result[stamp]=rows;
+  rows.forEach(function(m){if(!last[m.id]||last[m.id]<stamp)last[m.id]=stamp});
+ }
+ return result
+}
+function calendarDeliveries(date){
+ return (state.deliveryRequests||[]).filter(function(r){if(!r)return false;if(date===today)return (r.status==='pending'&&r.scheduledDate<=today)||(r.status==='done'&&Number.isFinite(r.completedAt)&&iso(new Date(r.completedAt))===today);if(date>today)return r.status==='pending'&&r.scheduledDate===date;return r.status==='done'&&Number.isFinite(r.completedAt)&&iso(new Date(r.completedAt))===date})
+}
+var calMonthDate=null,calSelectedDate=null,calProjected=Object.create(null),calAdding=false;
+function calendarRows(date){return date<today?state.machines.filter(function(m){return m.last===date}):(calProjected[date]||[])}
+function calendarSetVisit(machine,date,visit){
+ if(!calendarValidDate(date)||date<today||!state.machines.includes(machine))return;
+ var next=tomorrowDate(),nextDate=next?iso(next):'';
+ if((date===today&&(machine.visited||machine.order))||(date===nextDate&&machine.order&&!visit)){toast('完了済み・オーダーは予定表から除外できません');return}
+ if(date===today){var before=visitUndoSnapshot(machine);machine.force=visit?today:null;machine.skip=visit?null:today;persist();renderAll();offerUndo(visit?'force':'skip',machine,before,visit?'本日の訪問に追加しました':'本日の訪問を除外しました')}
+ else{
+  state.calendarVisitOverrides=calendarOverrides().filter(function(r){return !(r&&r.date===date&&r.machineId===machine.id)});
+  state.calendarVisitOverrides.push({date:date,machineId:machine.id,visit:visit});
+  var plan=calendarManualPlan(date);if(plan){plan.ids=plan.ids.filter(function(id){return id!==machine.id});if(visit)plan.ids.push(machine.id)}
+  invalidateAutoTomorrowPlan();persist();renderAll();toast(visit?'訪問予定に追加しました':'この日の訪問を除外しました')
+ }
+ renderVisitCalendar()
+}
+function calElement(tag,cls,content){var el=document.createElement(tag);if(cls)el.className=cls;if(content!==undefined)el.textContent=content;return el}
+function calRow(machine,date,mode){
+ var row=calElement('div','calRow'+(mode==='excluded'?' calExcluded':''));row.dataset.machineId=machine.id;row.dataset.mode=mode;
+ var info=calElement('div');info.appendChild(calElement('b','',machine.name||'自販機'));info.appendChild(calElement('div','meta',[machine.maker,machine.code,machine.address].filter(Boolean).join(' ・ ')));row.appendChild(info);
+ var next=tomorrowDate(),nextDate=next?iso(next):'',locked=date<today||(date===today&&machine.visited)||((date===today||date===nextDate&&mode==='planned')&&machine.order);
+ if(locked)row.appendChild(calElement('span','calStatus',date<today?'最終訪問':date===today&&machine.visited?'完了':'オーダー'));
+ else{var visit=mode!=='planned',button=calElement('button',visit?'':'calSkip',visit?'行く':'行かない');button.type='button';button.setAttribute('aria-label',(machine.name||'自販機')+'：'+button.textContent);button.onclick=function(){calendarSetVisit(machine,date,visit)};row.appendChild(button)}
+ return row
+}
+function renderCalAddList(){
+ var box=$id('calAddList');box.innerHTML='';if(!calAdding||calSelectedDate<today)return;
+ var q=$id('calSearch').value.trim().toLowerCase(),ids=new Set(calendarRows(calSelectedDate).map(function(m){return m.id}));
+ var rows=state.machines.filter(function(m){return !ids.has(m.id)&&(calSelectedDate===today?m.skip!==today:calendarOverrideFor(m,calSelectedDate)!==false)&&[m.name,m.code,m.address,m.maker].join(' ').toLowerCase().includes(q)});
+ rows.forEach(function(m){box.appendChild(calRow(m,calSelectedDate,'add'))});if(!rows.length)box.appendChild(calElement('div','calEmpty','追加できる自販機がありません'))
+}
+function renderCalSelected(){
+ var date=calSelectedDate,parsed=new Date(date+'T00:00:00'),past=date<today,rows=calendarRows(date),ids=new Set(rows.map(function(m){return m.id})),box=$id('calRows'),deliveries=calendarDeliveries(date);
+ $id('calSelectedTitle').textContent=(parsed.getMonth()+1)+'月'+parsed.getDate()+'日（'+WEEK[parsed.getDay()]+'）';
+ $id('calSelectedMeta').textContent=(past?'確認できる最終訪問：':date===today?'本日の訪問：':'訪問予定：')+rows.length+'台'+(deliveries.length?' ・ 納品 '+deliveries.length+'件':'')+(normalizedRestDays(state.restDays).includes(WEEK[parsed.getDay()])?' ・ 休日':'');
+ $id('calAddToggle').classList.toggle('hidden',past);if(past)calAdding=false;$id('calAddToggle').setAttribute('aria-expanded',String(calAdding));$id('calAddPanel').classList.toggle('hidden',!calAdding);
+ box.innerHTML='';rows.forEach(function(m){box.appendChild(calRow(m,date,'planned'))});if(!rows.length)box.appendChild(calElement('div','calEmpty',past?'最終訪問日として残っている記録はありません':'訪問予定はありません'));
+ if(!past){
+  var excluded=state.machines.filter(function(m){return !ids.has(m.id)&&(date===today?m.skip===today:calendarOverrideFor(m,date)===false)});
+  if(excluded.length){box.appendChild(calElement('div','calGroupTitle','この日の除外'));excluded.forEach(function(m){box.appendChild(calRow(m,date,'excluded'))})}
+ }
+ if(deliveries.length){box.appendChild(calElement('div','calGroupTitle','納品（納品タブで編集）'));deliveries.forEach(function(r){var site=(state.deliverySites||[]).find(function(s){return s.id===r.siteId}),row=calElement('div','calRow'),info=calElement('div');info.appendChild(calElement('b','',site?site.name:r.siteName||'納品先'));info.appendChild(calElement('div','meta',r.scheduledDate||''));row.appendChild(info);row.appendChild(calElement('span','calStatus',r.status==='done'?'完了':'予定'));box.appendChild(row)})}
+ renderCalAddList()
+}
+function renderVisitCalendar(){
+ if(!calMonthDate||!calSelectedDate)return;
+ var y=calMonthDate.getFullYear(),m=calMonthDate.getMonth(),first=new Date(y,m,1),last=new Date(y,m+1,0),grid=$id('calGrid'),rest=normalizedRestDays(state.restDays),base=new Date(today+'T00:00:00'),offset=(y-base.getFullYear())*12+m-base.getMonth();
+ $id('calMonth').textContent=y+'年 '+(m+1)+'月';$id('calPrev').disabled=offset<=-12;$id('calNext').disabled=offset>=12;
+ calProjected=iso(last)>=today?calendarProjection(iso(last)):Object.create(null);
+ grid.innerHTML='';for(var i=0;i<first.getDay();i++)grid.appendChild(calElement('span'));
+ for(var day=1;day<=last.getDate();day++){
+  var date=new Date(y,m,day),stamp=iso(date),count=calendarRows(stamp).length,delivery=calendarDeliveries(stamp).length,button=calElement('button','calDay'+(stamp<today?' calPast':'')+(stamp===today?' calToday':'')+(rest.includes(WEEK[date.getDay()])?' calRest':''));
+  button.type='button';button.dataset.date=stamp;button.setAttribute('aria-pressed',String(stamp===calSelectedDate));button.setAttribute('aria-label',stamp+' '+count+'台'+(delivery?' 納品'+delivery+'件':''));
+  button.appendChild(calElement('span','',String(day)));button.appendChild(calElement('span','calCount',stamp<today?(count?count+'台':'−'):count+'台'));if(delivery)button.appendChild(calElement('span','calCount','納'+delivery));
+  button.onclick=function(){calSelectedDate=this.dataset.date;calAdding=false;$id('calSearch').value='';renderVisitCalendar()};grid.appendChild(button)
+ }
+ renderCalSelected()
+}
+function changeCalendarMonth(delta){var next=new Date(calMonthDate.getFullYear(),calMonthDate.getMonth()+delta,1),base=new Date(today+'T00:00:00'),offset=(next.getFullYear()-base.getFullYear())*12+next.getMonth()-base.getMonth();if(Math.abs(offset)>12)return;calMonthDate=next;calSelectedDate=offset===0?today:iso(next);calAdding=false;$id('calSearch').value='';renderVisitCalendar()}
+function openVisitCalendar(){if(iso(new Date())!==today){location.reload();return}var d=new Date(today+'T00:00:00');calMonthDate=new Date(d.getFullYear(),d.getMonth(),1);calSelectedDate=today;calAdding=false;$id('calSearch').value='';renderVisitCalendar();openModal('visitCalendarModal')}
+
 function todayActualTargets(){return targets(todayDay,false)}
 function todayProgressTargets(){return todayActualTargets()}
-function nextVisitDate(m){var start=new Date(today+'T00:00:00');if(m.last){var after=new Date(m.last+'T00:00:00');if(!isNaN(after.getTime())){after.setDate(after.getDate()+1);if(after>start)start=after}}for(var i=0;i<400;i++){var candidate=new Date(start);candidate.setDate(start.getDate()+i);if(isScheduleDueOnDate(m,candidate))return iso(candidate)}return null}
+function nextVisitDate(m){if(calendarOverrides().some(function(r){return r&&r.machineId===m.id&&r.date>=today})){return monthlyNextVisitDate(m,new Date(today+'T00:00:00'))}var start=new Date(today+'T00:00:00');if(m.last){var after=new Date(m.last+'T00:00:00');if(!isNaN(after.getTime())){after.setDate(after.getDate()+1);if(after>start)start=after}}for(var i=0;i<400;i++){var candidate=new Date(start);candidate.setDate(start.getDate()+i);if(isScheduleDueOnDate(m,candidate))return iso(candidate)}return null}
 function mapPageActive(){return !$id('mapPage').classList.contains('hidden')}
 function tryOrientationLock(mode){try{if(screen.orientation&&typeof screen.orientation.lock==='function'){var result=screen.orientation.lock(mode);if(result&&typeof result.catch==='function')result.catch(function(){})}}catch(e){}}
 function unlockOrientation(){try{if(screen.orientation&&typeof screen.orientation.unlock==='function')screen.orientation.unlock()}catch(e){}}
@@ -1396,6 +1532,7 @@ function monthlyNextVisitDate(machine,referenceDate){
    if(plan.ids.indexOf(machine.id)>=0)return date;
    continue
   }
+  var override=calendarOverrideFor(machine,date);if(override!==null){if(override)return date;continue}
   if(rest.indexOf(day)>=0)continue;
   if(machine.order||isScheduleDueOnDate(machine,candidate))return date;
  }
@@ -1555,6 +1692,7 @@ function deleteMachine(){
   if(!deleteMachineTargetId)return;
   var id=deleteMachineTargetId,autoCompleted=false;
   state.machines=state.machines.filter(function(m){return m.id!==id});
+  if(Array.isArray(state.calendarVisitOverrides))state.calendarVisitOverrides=state.calendarVisitOverrides.filter(function(r){return r.machineId!==id});
   (state.tasks||[]).forEach(function(task){
     if(!task||typeof task!=='object'||task.completed||!Array.isArray(task.targetMachineIds)||task.targetMachineIds.indexOf(id)<0)return;
     task.targetMachineIds=task.targetMachineIds.filter(function(targetId){return targetId!==id});
@@ -1630,7 +1768,7 @@ function saveOrder(){
   selectedOrderMachine.order={type:type,sub:sub,detail:detail,createdAt:Date.now()};persist();closeModal('orderModal');renderAll();toast('オーダーを登録しました')
 }
 function tomorrowDate(){return nextWorkDate()}
-function eligibleTomorrow(m){var d=tomorrowDate(),t=iso(d);if(m.skip===t)return false;if(m.force===t)return true;if(m.order)return true;return isScheduleDueOnDate(m,d)}
+function eligibleTomorrow(m){var d=tomorrowDate(),t=iso(d);var override=calendarOverrideFor(m,t);if(override!==null)return m.order?true:override;if(m.skip===t)return false;if(m.force===t)return true;if(m.order)return true;return isScheduleDueOnDate(m,d)}
 function tomorrowDefaultIds(){
   return state.machines.filter(eligibleTomorrow).map(function(m){return m.id});
 }
@@ -1895,6 +2033,7 @@ $id('officeAddTop').onclick=function(){startOfficeAdd();};
   document.querySelectorAll('#newDaysPicker button').forEach(function(b){b.onclick=function(){b.classList.toggle('active')}});
   document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){abortActiveMachineSortDrag();document.querySelectorAll('.tabs button').forEach(function(x){x.classList.remove('active')});b.classList.add('active');document.querySelectorAll('.page').forEach(function(p){p.classList.add('hidden')});$id(b.dataset.page).classList.remove('hidden');syncOrientationForPage(b.dataset.page);if(b.dataset.page==='machinesPage'&&$id('machinesPage').classList.contains('monthlyView'))renderMonthlyMachines();if(b.dataset.page==='mapPage'){ensureMap();tryInitialMapCenter();setTimeout(function(){if(leafletMap){leafletMap.invalidateSize();tryInitialMapCenter();renderMap()}},50)}}});installRotatedMapGesture();$id('mapFullscreen').onclick=toggleMapFullscreen;$id('mapRotate').onclick=toggleMapRotation;$id('portraitOpenMap').onclick=function(){var tab=document.querySelector('.tabs button[data-page="mapPage"]');if(tab)tab.click()};if((navigator.maxTouchPoints||0)>0||('ontouchstart' in window))document.body.classList.add('touchDevice');syncOrientationForPage('todayPage');
   $id('allRoutes').onclick=function(){mapInitialCenterPending=false;allRoutes=!allRoutes;mapTodayMode=false;mapTomorrowMode=false;$id('allRoutes').textContent=allRoutes?'曜日別':'すべて';initDays();renderMap();fitMapToMachines(mapMachinesForMode(currentMapMode()))}
+  $id('openVisitCalendar').onclick=openVisitCalendar;$id('closeVisitCalendar').onclick=function(){closeModal('visitCalendarModal')};$id('calPrev').onclick=function(){changeCalendarMonth(-1)};$id('calNext').onclick=function(){changeCalendarMonth(1)};$id('calAddToggle').onclick=function(){calAdding=!calAdding;$id('calSearch').value='';renderCalSelected()};$id('calSearch').oninput=renderCalAddList;
   $id('finishDay').onclick=finishDay;$id('todayTodo').parentNode.onclick=function(){showTodayStat('todo')};$id('todayVisited').parentNode.onclick=function(){showTodayStat('done')};$id('todayOrders').parentNode.onclick=function(){showTodayStat('order')};$id('closeStats').onclick=function(){closeModal('statsModal')};$id('orderVisitDone').onclick=finishVisitCore;$id('orderVisitKeep').onclick=function(){if(selectedMachine&&selectedMachine.order){var machine=selectedMachine,before=orderUndoSnapshot(machine);machine.visited=true;machine.last=today;machine.force=null;machine.skip=null;persist();closeModal('orderVisitConfirm');renderAll();offerUndo('order-visit-keep',machine,before,'訪問だけ完了しました');toast('訪問完了');afterArrivalVisitAction(machine)}}
   $id('closeTomorrow').onclick=function(){closeModal('tomorrowModal')};$id('tomorrowAdd').onclick=openTomorrowAdd;$id('closeTomorrowAdd').onclick=function(){closeModal('tomorrowAddModal')};$id('tomorrowAddSearch').oninput=renderTomorrowAddList;$id('tomorrowMap').onclick=function(){
   closeModal('tomorrowModal');
@@ -1943,7 +2082,7 @@ $id('officeAddTop').onclick=function(){startOfficeAdd();};
 }
 load();initDays();bind();updateMapFollowButton();restDaysSummary();renderAll();startCurrentPositionWatch();checkForAppUpdate();startVersionCheckTimer();
 window.addEventListener('beforeunload',function(){abortActiveMachineSortDrag();persist()});window.addEventListener('pagehide',abortActiveMachineSortDrag);window.addEventListener('blur',abortActiveMachineSortDrag);
-document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'){abortActiveMachineSortDrag();stopCurrentPositionWatch();stopVersionCheckTimer();persist()}else if(document.visibilityState==='visible'){startCurrentPositionWatch();checkForAppUpdate();startVersionCheckTimer();if($id('machinesPage').classList.contains('monthlyView'))renderMonthlyMachines()}});
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'){abortActiveMachineSortDrag();stopCurrentPositionWatch();stopVersionCheckTimer();persist()}else if(document.visibilityState==='visible'){if(iso(new Date())!==today){location.reload();return}startCurrentPositionWatch();checkForAppUpdate();startVersionCheckTimer();if($id('machinesPage').classList.contains('monthlyView'))renderMonthlyMachines()}});
 
 window.VENDRIVE2DeliveryBridge=Object.freeze({
  getState:function(){return state},
