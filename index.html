@@ -1033,7 +1033,7 @@ function renderVisitCalendar(){
  renderCalSelected()
 }
 function changeCalendarMonth(delta){var next=new Date(calMonthDate.getFullYear(),calMonthDate.getMonth()+delta,1),base=new Date(today+'T00:00:00'),offset=(next.getFullYear()-base.getFullYear())*12+next.getMonth()-base.getMonth();if(Math.abs(offset)>12)return;calMonthDate=next;calSelectedDate=offset===0?today:iso(next);calAdding=false;$id('calSearch').value='';renderVisitCalendar()}
-function openVisitCalendar(){var d=new Date(today+'T00:00:00');calMonthDate=new Date(d.getFullYear(),d.getMonth(),1);calSelectedDate=today;calAdding=false;$id('calSearch').value='';renderVisitCalendar();openModal('visitCalendarModal')}
+function openVisitCalendar(){if(iso(new Date())!==today){location.reload();return}var d=new Date(today+'T00:00:00');calMonthDate=new Date(d.getFullYear(),d.getMonth(),1);calSelectedDate=today;calAdding=false;$id('calSearch').value='';renderVisitCalendar();openModal('visitCalendarModal')}
 
 function todayActualTargets(){return targets(todayDay,false)}
 function todayProgressTargets(){return todayActualTargets()}
@@ -2082,7 +2082,7 @@ $id('officeAddTop').onclick=function(){startOfficeAdd();};
 }
 load();initDays();bind();updateMapFollowButton();restDaysSummary();renderAll();startCurrentPositionWatch();checkForAppUpdate();startVersionCheckTimer();
 window.addEventListener('beforeunload',function(){abortActiveMachineSortDrag();persist()});window.addEventListener('pagehide',abortActiveMachineSortDrag);window.addEventListener('blur',abortActiveMachineSortDrag);
-document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'){abortActiveMachineSortDrag();stopCurrentPositionWatch();stopVersionCheckTimer();persist()}else if(document.visibilityState==='visible'){startCurrentPositionWatch();checkForAppUpdate();startVersionCheckTimer();if($id('machinesPage').classList.contains('monthlyView'))renderMonthlyMachines()}});
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'){abortActiveMachineSortDrag();stopCurrentPositionWatch();stopVersionCheckTimer();persist()}else if(document.visibilityState==='visible'){if(iso(new Date())!==today){location.reload();return}startCurrentPositionWatch();checkForAppUpdate();startVersionCheckTimer();if($id('machinesPage').classList.contains('monthlyView'))renderMonthlyMachines()}});
 
 window.VENDRIVE2DeliveryBridge=Object.freeze({
  getState:function(){return state},
