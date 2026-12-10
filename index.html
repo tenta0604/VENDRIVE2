@@ -889,7 +889,7 @@ function normalizeStateCandidate(x){
   candidate.temporaryVisitPeriods=candidate.temporaryVisitPeriods.filter(function(period){return period&&typeof period==='object'&&typeof period.id==='string'&&validMonthDay(period.start)&&validMonthDay(period.end)});
   if(!Array.isArray(candidate.makers)||!candidate.makers.length)candidate.makers=['コカ・コーラ','サントリー','KIRIN','アサヒ','伊藤園','DyDo','ポッカサッポロ','大塚製薬'];
   candidate.machines.forEach(function(m){if(!m||typeof m!=='object')throw new Error('invalid machine record');m.days=Array.isArray(m.days)?m.days:[];m.temporaryVisitCycles=Array.isArray(m.temporaryVisitCycles)?m.temporaryVisitCycles.filter(function(item){return item&&typeof item==='object'&&typeof item.periodId==='string'}):[];if(m.cycle==='週N回')m.weeklyCount=Math.max(1,Math.min(7,Number(m.weeklyCount)||m.days.length||1));m.temporaryVisitCycles.forEach(function(item){item.days=Array.isArray(item.days)?item.days:[];if(item.cycle==='週N回')item.weeklyCount=Math.max(1,Math.min(7,Number(item.weeklyCount)||item.days.length||1))});m.makerGroup=makerGroup(m.maker);if(!m.timeCondition&&m.time==='指定なし')m.timeCondition={type:'none',start:'',end:''}});
-  if(candidate.calendarVisitOverrides!==undefined){if(!Array.isArray(candidate.calendarVisitOverrides))throw new Error('invalid calendar overrides');candidate.calendarVisitOverrides=candidate.calendarVisitOverrides.filter(function(r){return r&&calendarValidDate(r.date)&&typeof r.machineId==='string'&&typeof r.visit==='boolean'})}
+  if(candidate.calendarVisitOverrides!==undefined){if(!Array.isArray(candidate.calendarVisitOverrides))throw new Error('invalid calendar overrides');if(candidate.calendarVisitOverrides.some(function(r){return !r||!calendarValidDate(r.date)||typeof r.machineId!=='string'||typeof r.visit!=='boolean'}))throw new Error('invalid calendar override')}
   migrateLegacyTaskTargets(candidate);
   migrateMakerSettings(candidate);
   return candidate;
@@ -952,14 +952,13 @@ function applyCalendarOverridesForToday(){
 }
 function calendarFutureDue(machine,date,projectedLast,nextDate,rest){
  var stamp=iso(date),plan=calendarManualPlan(stamp);
- if(stamp===nextDate&&machine.order)return true;
  if(plan)return plan.ids.indexOf(machine.id)>=0;
+ if(stamp===nextDate)return eligibleTomorrow(machine);
  var override=calendarOverrideFor(machine,stamp);
  if(override!==null)return override;
  if(machine.skip===stamp)return false;
  if(machine.force===stamp)return true;
  if(rest.indexOf(WEEK[date.getDay()])>=0)return false;
- if(stamp===nextDate)return eligibleTomorrow(machine);
  return isScheduleDueOnDate(Object.assign({},machine,{last:projectedLast}),date)
 }
 function calendarProjection(end){
@@ -981,7 +980,7 @@ function calendarRows(date){return date<today?state.machines.filter(function(m){
 function calendarSetVisit(machine,date,visit){
  if(!calendarValidDate(date)||date<today||!state.machines.includes(machine))return;
  var next=tomorrowDate(),nextDate=next?iso(next):'';
- if((date===today&&(machine.visited||machine.order))||(date===nextDate&&machine.order)){toast('完了済み・オーダーは予定表から除外できません');return}
+ if((date===today&&(machine.visited||machine.order))||(date===nextDate&&machine.order&&!visit)){toast('完了済み・オーダーは予定表から除外できません');return}
  if(date===today){var before=visitUndoSnapshot(machine);machine.force=visit?today:null;machine.skip=visit?null:today;persist();renderAll();offerUndo(visit?'force':'skip',machine,before,visit?'本日の訪問に追加しました':'本日の訪問を除外しました')}
  else{
   state.calendarVisitOverrides=calendarOverrides().filter(function(r){return !(r&&r.date===date&&r.machineId===machine.id)});
@@ -995,7 +994,7 @@ function calElement(tag,cls,content){var el=document.createElement(tag);if(cls)e
 function calRow(machine,date,mode){
  var row=calElement('div','calRow'+(mode==='excluded'?' calExcluded':''));row.dataset.machineId=machine.id;row.dataset.mode=mode;
  var info=calElement('div');info.appendChild(calElement('b','',machine.name||'自販機'));info.appendChild(calElement('div','meta',[machine.maker,machine.code,machine.address].filter(Boolean).join(' ・ ')));row.appendChild(info);
- var next=tomorrowDate(),nextDate=next?iso(next):'',locked=date<today||(date===today&&machine.visited)||((date===today||date===nextDate)&&machine.order);
+ var next=tomorrowDate(),nextDate=next?iso(next):'',locked=date<today||(date===today&&machine.visited)||((date===today||date===nextDate&&mode==='planned')&&machine.order);
  if(locked)row.appendChild(calElement('span','calStatus',date<today?'最終訪問':date===today&&machine.visited?'完了':'オーダー'));
  else{var visit=mode!=='planned',button=calElement('button',visit?'':'calSkip',visit?'行く':'行かない');button.type='button';button.setAttribute('aria-label',(machine.name||'自販機')+'：'+button.textContent);button.onclick=function(){calendarSetVisit(machine,date,visit)};row.appendChild(button)}
  return row
@@ -1769,7 +1768,7 @@ function saveOrder(){
   selectedOrderMachine.order={type:type,sub:sub,detail:detail,createdAt:Date.now()};persist();closeModal('orderModal');renderAll();toast('オーダーを登録しました')
 }
 function tomorrowDate(){return nextWorkDate()}
-function eligibleTomorrow(m){var d=tomorrowDate(),t=iso(d);if(m.order)return true;var override=calendarOverrideFor(m,t);if(override!==null)return override;if(m.skip===t)return false;if(m.force===t)return true;return isScheduleDueOnDate(m,d)}
+function eligibleTomorrow(m){var d=tomorrowDate(),t=iso(d);var override=calendarOverrideFor(m,t);if(override!==null)return m.order?true:override;if(m.skip===t)return false;if(m.force===t)return true;if(m.order)return true;return isScheduleDueOnDate(m,d)}
 function tomorrowDefaultIds(){
   return state.machines.filter(eligibleTomorrow).map(function(m){return m.id});
 }
